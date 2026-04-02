@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduHub | Unified Student Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .view { display: none; }
+        .view.active { display: block; }
+        .nav-link.active { @apply text-indigo-600 border-b-2 border-indigo-600; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <nav class="bg-white shadow-sm sticky top-0 z-50 border-b">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16 items-center">
+            
+            <div class="flex items-center gap-2">
+                <i data-lucide="graduation-cap" class="text-indigo-600 w-8 h-8"></i>
+                <span class="text-xl font-bold text-gray-900 tracking-tight">EduHub</span>
+            </div>
+
+            <div class="hidden md:flex space-x-8 h-full items-center">
+                <button onclick="showView('dashboard')" class="nav-link active h-full px-1 pt-1 text-sm font-medium text-gray-500 hover:text-indigo-600 transition">Dashboard</button>
+                <button onclick="showView('resources')" class="nav-link h-full px-1 pt-1 text-sm font-medium text-gray-500 hover:text-indigo-600 transition">Resources</button>
+                <button onclick="showView('announcements')" class="nav-link h-full px-1 pt-1 text-sm font-medium text-gray-500 hover:text-indigo-600 transition">Announcements</button>
+                <button onclick="handleAdminAccess()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition">Admin Panel</button>
+            </div>
+
+            <div class="md:hidden flex items-center">
+                <button onclick="toggleMobileMenu()" class="text-gray-600 hover:text-indigo-600 focus:outline-none p-2">
+                    <i data-lucide="menu" id="hamburger-icon"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 shadow-lg animate-in slide-in-from-top duration-300">
+        <div class="px-4 pt-2 pb-6 space-y-2">
+            <button onclick="handleMobileNav('dashboard')" class="block w-full text-left px-4 py-3 rounded-xl text-base font-medium text-gray-700 hover:bg-indigo-50 hover:text-indigo-600">Dashboard</button>
+            <button onclick="handleMobileNav('resources')" class="block w-full text-left px-4 py-3 rounded-xl text-base font-medium text-gray-700 hover:bg-indigo-50 hover:text-indigo-600">Resources</button>
+            <button onclick="handleMobileNav('announcements')" class="block w-full text-left px-4 py-3 rounded-xl text-base font-medium text-gray-700 hover:bg-indigo-50 hover:text-indigo-600">Announcements</button>
+            <div class="pt-2 border-t mt-2">
+                <button onclick="handleMobileNav('admin')" class="w-full bg-indigo-600 text-white px-4 py-3 rounded-xl font-bold shadow-md">Admin Panel</button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        
+        <section id="dashboard" class="view active">
+            <h1 class="text-3xl font-bold text-gray-900 mb-8">Welcome Metabolite!</h1>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border">
+                    <h3 class="font-bold mb-4 flex items-center gap-2"><i data-lucide="calendar"></i> Healthy Student Routine</h3>
+                    <div class="space-y-2 text-sm text-gray-600">
+                        <div class="p-3 bg-blue-50 rounded">Drinking Water - 3-4 litres</div>
+                        <div class="p-3 bg-indigo-50 rounded">Meditation - 15 minutes</div>
+                        <div class="p-3 bg-indigo-50 rounded">Study - 2 hours</div>
+                        <div class="p-3 bg-indigo-50 rounded">Exercise - 30 minutes</div>
+                        <div class="p-3 bg-indigo-50 rounded">Sleep - 8 hours</div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border">
+                    <h3 class="font-bold mb-4 flex items-center gap-2"><i data-lucide="book"></i> Study Journal</h3>
+                    <textarea id="journalArea" oninput="saveJournal()" placeholder="Type notes here..." class="w-full h-32 p-3 bg-gray-50 border rounded-xl outline-none"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <section id="resources" class="view">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">Resource Center</h2>
+                <input type="file" id="fileUpload" class="hidden" onchange="addFile(event)">
+                <button onclick="document.getElementById('fileUpload').click()" class="bg-green-600 text-white px-4 py-2 rounded-lg flex items-center gap-2"><i data-lucide="upload"></i> Upload</button>
+            </div>
+            <div class="bg-white rounded-xl shadow border overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50"><tr><th class="p-4">File Name</th><th class="p-4 text-right">Actions</th></tr></thead>
+                    <tbody id="fileTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="announcements" class="view">
+            <h2 class="text-2xl font-bold mb-6">Announcements</h2>
+            <div id="newsFeed" class="space-y-4"></div>
+        </section>
+
+        <section id="admin" class="view">
+            <h2 class="text-2xl font-bold mb-6 text-red-600">Admin Control Panel</h2>
+            <div class="max-w-xl bg-white p-8 rounded-2xl shadow border">
+                <input type="text" id="adminTitle" placeholder="Announcement Title" class="w-full p-3 border rounded-xl mb-4">
+                <textarea id="adminBody" placeholder="Write message..." class="w-full p-3 border rounded-xl mb-4 h-32"></textarea>
+                <button onclick="submitNews()" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700">Post to All Students</button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- 1. SECURITY CONFIGURATION ---
+    // 1. AUTHORIZED EMAILS (The 5 Admins)
+    const ADMIN_WHITELIST = [
+        "your-email@example.com", // YOUR EMAIL
+        "admin2@school.com",
+        "admin3@school.com",
+        "admin4@school.com",
+        "admin5@school.com"
+    ];
+    let isVerifiedAdmin = false;
+
+    // 2. TOGGLE MOBILE MENU
+    function toggleMobileMenu() {
+        const menu = document.getElementById('mobile-menu');
+        const icon = document.getElementById('hamburger-icon');
+        const isHidden = menu.classList.contains('hidden');
+
+        if (isHidden) {
+            menu.classList.remove('hidden');
+            icon.setAttribute('data-lucide', 'x'); // Change menu to "X"
+        } else {
+            menu.classList.add('hidden');
+            icon.setAttribute('data-lucide', 'menu'); // Change "X" back to menu
+        }
+        lucide.createIcons(); // Re-render Lucide icons
+    }
+
+    // 3. HANDLE NAVIGATION
+    function showView(viewId) {
+        // ADMIN SECURITY CHECK
+        if (viewId === 'admin' && !isVerifiedAdmin) {
+            const email = prompt("Please enter an authorized admin email:");
+            if (ADMIN_WHITELIST.includes(email?.toLowerCase().trim())) {
+                isVerifiedAdmin = true;
+                alert("Welcome, Admin.");
+            } else {
+                alert("Unauthorized access denied.");
+                return;
+            }
+        }
+
+        // Switch active views
+        document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+        const targetView = document.getElementById(viewId);
+        if (targetView) targetView.classList.remove('hidden');
+    }
+
+    // 4. MOBILE SPECIFIC NAVIGATION (Closes menu after click)
+    function handleMobileNav(viewId) {
+        showView(viewId);
+        toggleMobileMenu();
+    }
+
+        // --- 3. PERSISTENT STORAGE (FILES & NEWS) ---
+        const fileLibrary = new Map();
+
+        function addFile(e) {
+            const file = e.target.files[0];
+            const id = Date.now();
+            fileLibrary.set(id, file);
+            const files = JSON.parse(localStorage.getItem('files') || '[]');
+            files.unshift({ name: file.name, id: id });
+            localStorage.setItem('files', JSON.stringify(files));
+            renderFiles();
+        }
+
+        function renderFiles() {
+            const files = JSON.parse(localStorage.getItem('files') || '[]');
+            document.getElementById('fileTable').innerHTML = files.map(f => {
+                const blob = fileLibrary.get(f.id);
+                const url = blob ? URL.createObjectURL(blob) : "#";
+                return `
+                <tr class="border-t">
+                    <td class="p-4">${f.name}</td>
+                    <td class="p-4 text-right space-x-2">
+                        ${blob ? `<a href="${url}" download="${f.name}" class="text-green-600 font-bold">Download</a>` : `<span class="text-gray-400">Expired</span>`}
+                        <button onclick="deleteFile(${f.id})" class="text-red-500">Delete</button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function deleteFile(id) {
+            let files = JSON.parse(localStorage.getItem('files') || '[]');
+            files = files.filter(f => f.id !== id);
+            localStorage.setItem('files', JSON.stringify(files));
+            fileLibrary.delete(id);
+            renderFiles();
+        }
+
+        function submitNews() {
+            const title = document.getElementById('adminTitle').value;
+            const body = document.getElementById('adminBody').value;
+            const news = JSON.parse(localStorage.getItem('news') || '[]');
+            news.unshift({ title, body, date: new Date().toLocaleDateString() });
+            localStorage.setItem('news', JSON.stringify(news));
+            renderNews();
+            showView('announcements');
+        }
+
+        function renderNews() {
+            const news = JSON.parse(localStorage.getItem('news') || '[]');
+            document.getElementById('newsFeed').innerHTML = news.map(n => `
+                <div class="bg-white p-6 rounded-xl border-l-4 border-indigo-600 shadow-sm">
+                    <h4 class="font-bold">${n.title}</h4><p class="text-gray-600">${n.body}</p>
+                </div>
+            `).join('');
+        }
+
+        function saveJournal() {
+            localStorage.setItem('journal', document.getElementById('journalArea').value);
+        }
+
+        window.onload = () => {
+            lucide.createIcons();
+            document.getElementById('journalArea').value = localStorage.getItem('journal') || "";
+            renderFiles();
+            renderNews();
+        };
+    </script>
+</body>
+</html>
